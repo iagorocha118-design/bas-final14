@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E-Basket Pace Sniper V14 Real</title>
+<style>
+:root{
+  --bg:#050816;--panel:#121933;--panel2:#0b1024;--line:#24325f;
+  --green:#00ff9d;--cyan:#35c8ff;--yellow:#ffd166;--red:#ff4f7b;--muted:#aab7ff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top left,#201044,#050816 42%,#03040b);color:#fff;font-family:Arial,Helvetica,sans-serif}
+.wrap{padding:24px;max-width:1500px;margin:auto}
+.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+.brand{letter-spacing:8px;color:var(--green);font-weight:900;font-size:14px;margin-bottom:18px}
+h1{font-size:48px;margin:0 0 10px;text-shadow:0 3px 0 #000}
+.sub{color:var(--muted);font-size:20px;margin-bottom:28px}
+.status{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px 22px;min-width:310px}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--red);margin-right:10px}.dot.ok{background:var(--green)}
+.grid{display:grid;grid-template-columns:370px 1fr;gap:26px}
+.card,.game,.empty{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 20px 60px #0006}
+label{display:block;color:var(--muted);margin:12px 0 8px}
+input,textarea{width:100%;background:#070918;color:#fff;border:1px solid #39436e;border-radius:14px;padding:13px;font-size:15px}
+textarea{height:86px;font-family:monospace;font-size:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:15px;padding:14px 18px;font-weight:900;color:#fff;background:linear-gradient(135deg,#8b5cf6,var(--cyan));cursor:pointer}
+.note{border:1px solid #7d4dff;background:#211942;border-radius:16px;padding:15px;margin:18px 0;line-height:1.35}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.pill{background:#192044;border:1px solid var(--line);border-radius:999px;padding:10px 14px;font-weight:900}
+.pill.active{background:linear-gradient(135deg,var(--green),var(--cyan))}
+.game{margin-bottom:16px;border-color:#00ff9d}
+.game.observe{border-color:var(--yellow)}
+.game.avoid{display:none}
+.gameTop{display:flex;justify-content:space-between;gap:14px}
+.teams{font-size:24px;font-weight:950}
+.meta{color:var(--muted);margin-top:8px}
+.badge{border-radius:999px;padding:10px 14px;font-weight:950;white-space:nowrap}
+.badge.green{background:#073b2d;color:#3dffbf;border:1px solid #2cffb3}
+.badge.observe{background:#3d3410;color:#ffd166;border:1px solid #ffd166}
+.metrics{display:grid;grid-template-columns:repeat(6,minmax(105px,1fr));gap:10px;margin-top:16px}
+.metric{background:#070918;border:1px solid #26305c;border-radius:14px;padding:12px}
+.metric span{display:block;color:var(--muted);font-size:12px}.metric b{font-size:20px}
+.reason{margin-top:14px;color:#dce2ff;line-height:1.45}
+.debug{white-space:pre-wrap;font-family:monospace;font-size:12px;background:#070918;border:1px solid #26305c;border-radius:14px;padding:12px;color:#aab7ff;max-height:240px;overflow:auto;margin-top:14px}
+@media(max-width:950px){.grid{grid-template-columns:1fr}.top{display:block}.status{margin:18px 0}h1{font-size:38px}.metrics{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="brand">E-BASKET PACE SNIPER V14 REAL</div>
+      <h1>Detector de Over Atrasado</h1>
+      <div class="sub">Foco: pace forte + linha individual atrasada + odd 1.55–1.89. Sem mock.</div>
+    </div>
+    <div class="status">
+      <b><span id="dot" class="dot"></span><span id="statusText">Conectando...</span></b>
+      <div id="clock" style="color:var(--muted);margin-top:8px">--:--:--</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <aside class="card">
+      <h2>Configuração</h2>
+      <label>Endpoint local</label>
+      <input id="endpoint" value="/api/superbet">
+
+      <label>Feed Superbet V3</label>
+      <textarea id="feedUrl">https://production-superbet-offer-br.freetls.fastly.net/v3/subscription/pt-BR/live</textarea>
+      <button id="saveBtn">Atualizar agora</button>
+
+      <div class="note">
+        <b>Regra principal:</b><br>
+        Só mostra jogo com odd boa, edge e ritmo. O resto fica oculto para não poluir.
+      </div>
+
+      <h3>Filtro seletivo</h3>
+      <label>Odd mínima</label><input id="oddMin" value="1.55">
+      <label>Odd máxima</label><input id="oddMax" value="1.89">
+      <label>Linha máxima do time</label><input id="lineMax" value="54.5">
+      <label>Edge mínimo</label><input id="edgeMin" value="8">
+      <label>Q1 mínimo desejado</label><input id="q1Min" value="5">
+
+      <h3>Velocidade</h3>
+      <label>Atualizar a cada segundos</label><input id="refreshSec" value="4">
+    </aside>
+
+    <main>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <h2>Melhores entradas</h2>
+        <div class="filters">
+          <span class="pill active">Somente edge real</span>
+        </div>
+      </div>
+      <div id="list" class="empty">
+        <h2>Carregando feed real...</h2>
+        <p style="color:var(--muted)">Buscando jogos da Superbet.</p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let timer=null,lastData=null;
+$('feedUrl').value=localStorage.getItem('pace_feed_url')||$('feedUrl').value;
+
+function tickClock(){ $('clock').textContent=new Date().toLocaleTimeString('pt-BR'); }
+setInterval(tickClock,1000); tickClock();
+
+function norm(v){ return Number(String(v??'').replace(',','.')) || 0; }
+function hasNum(v){ return v!==null&&v!==undefined&&v!==''&&!Number.isNaN(Number(String(v).replace(',','.'))); }
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function setStatus(ok,msg){ $('dot').className=ok?'dot ok':'dot'; $('statusText').textContent=msg; }
+
+function calcSignal(g){
+  const oddMin=norm($('oddMin').value), oddMax=norm($('oddMax').value);
+  const lineMax=norm($('lineMax').value), edgeMin=norm($('edgeMin').value), q1Min=norm($('q1Min').value);
+  const odd=hasNum(g.teamTotalOdd)?norm(g.teamTotalOdd):null;
+  const line=hasNum(g.teamTotalLine)?norm(g.teamTotalLine):null;
+  const q1=hasNum(g.homeQ1)?norm(g.homeQ1):null;
+  const hs=hasNum(g.homeScore)?norm(g.homeScore):null;
+  const as=hasNum(g.awayScore)?norm(g.awayScore):null;
+
+  let projection = g.projection ?? null;
+  if(!projection && hs!==null && hs>0) projection = Math.round(hs * 2.4);
+  if(!projection && q1!==null && q1>0) projection = Math.round(q1 * 4);
+
+  const edge = (projection!==null && line!==null) ? +(projection-line).toFixed(1) : null;
+
+  let reasons=[], score=0;
+  if(odd!==null && odd>=oddMin && odd<=oddMax){ score+=25; reasons.push(`Odd ${odd.toFixed(2)} dentro da faixa ${oddMin}-${oddMax}.`); }
+  if(line!==null && line>0 && line<=lineMax){ score+=20; reasons.push(`Linha ${line} ainda aceitável/atrasada.`); }
+  if(edge!==null && edge>=edgeMin){ score+=30; reasons.push(`Edge +${edge}: projeção acima da linha.`); }
+  if(q1!==null && q1>=q1Min){ score+=15; reasons.push(`Q1 do time com ${q1}+ pontos.`); }
+  if(hs!==null && as!==null && (hs+as)>=18){ score+=10; reasons.push('Total do jogo indica ritmo bom.'); }
+
+  const show = (odd!==null && odd>=oddMin && odd<=oddMax) && (edge!==null && edge>=edgeMin || q1!==null && q1>=q1Min && line!==null && line<=lineMax);
+  return {...g, odd, line, projection, edge, score:Math.min(100,score), show, reasons};
+}
+
+async function load(){
+  try{
+    const u=$('feedUrl').value.trim();
+    localStorage.setItem('pace_feed_url',u);
+    const r=await fetch(($('endpoint').value||'/api/superbet')+'?url='+encodeURIComponent(u)+'&t='+Date.now());
+    const data=await r.json(); lastData=data;
+    if(!r.ok) throw new Error(data.error||'Erro no conector');
+    setStatus(!!data.connected, data.connected?'Superbet conectada':'Superbet não conectada');
+
+    const signals=(data.games||[]).map(calcSignal).filter(g=>g.show).sort((a,b)=>b.score-a.score);
+    render(signals,data);
+  }catch(e){
+    setStatus(false,'Superbet não conectada');
+    $('list').className='empty';
+    $('list').innerHTML=`<h2>Erro</h2><p style="color:var(--muted)">${esc(e.message)}</p>`;
+  }
+}
+
+function render(signals,data){
+  const list=$('list');
+  if(!signals.length){
+    list.className='empty';
+    list.innerHTML=`<h2>Nenhuma entrada forte agora</h2>
+    <p style="color:var(--muted)">Conectado, mas nenhum jogo encaixou no filtro seletivo.</p>
+    <div class="debug">${esc(JSON.stringify({recebidos:data.games?.length||0, debug:data.debug},null,2))}</div>`;
+    return;
+  }
+  list.className='';
+  list.innerHTML=signals.map(g=>`
+    <div class="game ${g.score>=75?'':'observe'}">
+      <div class="gameTop">
+        <div>
+          <div class="teams">${esc(g.home)} x ${esc(g.away)}</div>
+          <div class="meta">${esc(g.competition||'Superbet')} • ${esc(g.period||'Ao vivo')} • ID ${esc(g.id||'-')}</div>
+        </div>
+        <div class="badge ${g.score>=75?'green':'observe'}">${g.score>=75?'ENTRADA FORTE':'OBSERVAR'} ${g.score}/100</div>
+      </div>
+      <div class="metrics">
+        <div class="metric"><span>Odd</span><b>${g.odd??'-'}</b></div>
+        <div class="metric"><span>Linha time</span><b>${g.line??'-'}</b></div>
+        <div class="metric"><span>Projeção</span><b>${g.projection??'-'}</b></div>
+        <div class="metric"><span>Edge</span><b>${g.edge!==null?'+'+g.edge:'-'}</b></div>
+        <div class="metric"><span>Casa Q1</span><b>${g.homeQ1??'-'}</b></div>
+        <div class="metric"><span>Placar</span><b>${g.homeScore??'-'}-${g.awayScore??'-'}</b></div>
+      </div>
+      <div class="reason">${g.reasons.map(esc).join('<br>')}</div>
+    </div>
+  `).join('');
+}
+$('saveBtn').onclick=()=>{setup();load();};
+function setup(){ clearInterval(timer); timer=setInterval(load, Math.max(3,norm($('refreshSec').value)||4)*1000); }
+setup(); load();
+</script>
+</body>
+</html>

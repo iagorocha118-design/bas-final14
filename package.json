@@ -1,0 +1,7 @@
+{
+  "name": "ebasket-pace-sniper-v14-real",
+  "private": true,
+  "scripts": {
+    "build": "echo ready"
+  }
+}
